@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f7efe0">
+    <meta name="description" content="Un calendario de Adviento romántico para diciembre de 2026.">
+    <title>Calendario de Adviento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+  </head>
+  <body>
+    <audio id="background-music" src="public/images/audiolobby.MP3" loop preload="none" aria-hidden="true" hidden></audio>
+    <main id="app" class="app">
+      <section class="welcome" aria-labelledby="welcome-title">
+        <div class="welcome__decor welcome__decor--top" aria-hidden="true">
+          <span class="decor-star decor-star--one">✦</span>
+          <span class="decor-snow decor-snow--one">❄</span>
+          <span class="decor-star decor-star--two">✧</span>
+          <span class="decor-snow decor-snow--two">❄</span>
+          <span class="decor-star decor-star--three">✦</span>
+        </div>
+
+        <figure class="welcome__art">
+          <img src="public/images/intropom.png" alt="Pompompurin y sus amigos celebran la Navidad">
+        </figure>
+
+        <h1 class="welcome__title" id="welcome-title">Calendario de Adviento</h1>
+        <p class="welcome__subtitle">13 días, 13 sorpresas hechas con amor <span aria-hidden="true">♡</span></p>
+        <p class="welcome__description">Una pequeña sorpresa te espera cada día...</p>
+
+        <button class="welcome__button" id="start-button" type="button">
+          Comenzar <span aria-hidden="true">♡</span>
+        </button>
+
+        <p class="welcome__dates">
+          <time datetime="2026-12-13">13</time>
+          <span aria-hidden="true">—</span>
+          <time datetime="2026-12-25">25 de diciembre</time>
+        </p>
+
+        <div class="welcome__decor welcome__decor--bottom" aria-hidden="true">
+          <span class="decor-star decor-star--four">✧</span>
+          <span class="decor-dot"></span>
+          <span class="decor-star decor-star--five">✦</span>
+        </div>
+      </section>
+
+      <section class="calendar-view" id="calendar-view" aria-labelledby="calendar-title" hidden>
+        <div class="calendar__lights" aria-hidden="true">
+          <span class="calendar__light calendar__light--red"></span>
+          <span class="calendar__light calendar__light--gold"></span>
+          <span class="calendar__light calendar__light--green"></span>
+          <span class="calendar__light calendar__light--red"></span>
+          <span class="calendar__light calendar__light--gold"></span>
+          <span class="calendar__light calendar__light--green"></span>
+          <span class="calendar__light calendar__light--red"></span>
+        </div>
+
+        <header class="calendar__header">
+          <p class="calendar__eyebrow">UNA NAVIDAD PARA DOS</p>
+          <h1 class="calendar__title" id="calendar-title" tabindex="-1">Un diciembre para ti</h1>
+          <p class="calendar__dates">13 — 25 de diciembre de 2026</p>
+        </header>
+
+        <div class="calendar__ornaments" aria-hidden="true">
+          <span class="calendar__snow calendar__snow--one">❄</span>
+          <span class="calendar__star calendar__star--one">✦</span>
+          <span class="calendar__snow calendar__snow--two">❄</span>
+          <span class="calendar__star calendar__star--two">✧</span>
+        </div>
+
+        <div class="calendar__grid" id="calendar-grid" role="group" aria-label="Días del calendario de Adviento"></div>
+
+        <p class="calendar__footer"><span aria-hidden="true">✦</span> Una sorpresa nueva cada día <span aria-hidden="true">✦</span></p>
+
+        <div class="calendar__gifts" aria-hidden="true">
+          <span class="calendar__gift calendar__gift--small"></span>
+          <span class="calendar__gift calendar__gift--large"></span>
+        </div>
+      </section>
+
+      <dialog class="surprise-dialog" id="surprise-dialog" aria-labelledby="surprise-title">
+        <div class="surprise-dialog__content">
+          <button class="surprise-dialog__close" id="close-dialog" type="button" aria-label="Cerrar sorpresa">×</button>
+          <span class="surprise-dialog__decoration" aria-hidden="true">✦</span>
+          <p class="surprise-dialog__date" id="surprise-date"></p>
+          <h2 class="surprise-dialog__title" id="surprise-title">Una sorpresa para ti</h2>
+          <p class="surprise-dialog__message" id="surprise-message">Muy pronto encontrarás aquí un detalle hecho con mucho amor. ♡</p>
+          <button class="surprise-dialog__button" id="open-gift" type="button" hidden>Abrir regalo <span aria-hidden="true">♡</span></button>
+          <section class="love-letter" id="love-letter" aria-labelledby="surprise-title" tabindex="-1" hidden>
+            <p>Hola, mi amor. Si estás leyendo esto, significa que acabas de abrir la primera sorpresita que preparé para ti. Quizás no sea el regalo más grande del mundo, pero está hecho con muchísimo cariño.</p>
+            <p>Quería encontrar una manera diferente de sorprenderte este diciembre, así que se me ocurrió preparar algo que pudieras descubrir poquito a poquito, un día a la vez.</p>
+            <p>Cada cajita guarda algo diferente, pequeñas sorpresas que irás descubriendo a lo largo de estos días, pero todas tienen algo en común: están hechas pensando en ti.</p>
+            <p>Así que disfruta cada día, deja que las sorpresas lleguen a su momento y recuerda que, detrás de cada una, hay alguien que te ama muchísimo.</p>
+            <p class="love-letter__closing">Espero que disfrutes este pequeño regalo tanto como yo disfruté preparándolo para ti. ♡</p>
+          </section>
+          <section class="prize-game" id="prize-game" aria-labelledby="prize-question" hidden>
+            <form class="prize-game__form" id="prize-form">
+              <label class="prize-game__question" id="prize-question" for="prize-answer">¿Dónde fue nuestro primer beso?</label>
+              <input class="prize-game__input" id="prize-answer" name="answer" type="text" autocomplete="off" required>
+              <button class="surprise-dialog__button" type="submit">Comprobar respuesta</button>
+              <p class="prize-game__feedback" id="prize-feedback" role="status" aria-live="polite"></p>
+            </form>
+            <div class="prize-ticket" id="prize-ticket" aria-labelledby="ticket-admit" hidden>
+              <div class="prize-ticket__inner">
+                <p class="prize-ticket__admit" id="ticket-admit">TICKET ÚNICO</p>
+                <p class="prize-ticket__label">PREMIO ESPECIAL</p>
+                <p class="prize-ticket__prize">SÍ A TODO <span aria-hidden="true">♡</span></p>
+                <p class="prize-ticket__duration">24 HORAS</p>
+                <p class="prize-ticket__promise">¡TÚ PIDES, YO CUMPLO!</p>
+              </div>
+            </div>
+            <button class="surprise-dialog__button prize-game__claim" id="claim-prize" type="button" hidden>Reclamar premio</button>
+            <p class="prize-game__claim-status" id="claim-status" role="status" aria-live="polite" hidden></p>
+            <div class="prize-countdown" id="prize-countdown" role="timer" aria-live="off" hidden>
+              <span id="prize-time-remaining"></span>
+            </div>
+          </section>
+          <section class="music-dedication" id="music-dedication" aria-labelledby="music-dedication-title" hidden>
+            <img class="music-dedication__art" src="public/images/pompommusic.png" alt="Pompompurin escuchando música con audífonos">
+            <h3 class="music-dedication__title" id="music-dedication-title">Hay melodías que me llevan a ti ♡</h3>
+            <p class="music-dedication__letter">No sé exactamente cómo explicarlo, pero hay canciones que, cuando las escucho, inevitablemente me hacen pensar en ti, esta es una de ellas, quería compartirla contigo para que, cada vez que la escuches, recuerdes que hay alguien que sonríe con solo pensarte</p>
+            <p class="music-dedication__song">Rizos de amor — Chico Cometa</p>
+            <img class="music-dedication__qr" src="public/images/spotifycode.png" alt="Código QR de Spotify para escuchar Rizos de amor">
+            <p class="music-dedication__instruction">Escanéalo</p>
+          </section>
+          <div class="surprise-dialog__countdown" id="surprise-countdown" role="timer" aria-label="Tiempo restante hasta el desbloqueo" aria-live="off" hidden>
+            <div class="surprise-dialog__countdown-unit">
+              <span class="surprise-dialog__countdown-value" data-countdown="days">00</span>
+              <span class="surprise-dialog__countdown-label">días</span>
+            </div>
+            <div class="surprise-dialog__countdown-unit">
+              <span class="surprise-dialog__countdown-value" data-countdown="hours">00</span>
+              <span class="surprise-dialog__countdown-label">horas</span>
+            </div>
+            <div class="surprise-dialog__countdown-unit">
+              <span class="surprise-dialog__countdown-value" data-countdown="minutes">00</span>
+              <span class="surprise-dialog__countdown-label">minutos</span>
+            </div>
+            <div class="surprise-dialog__countdown-unit">
+              <span class="surprise-dialog__countdown-value" data-countdown="seconds">00</span>
+              <span class="surprise-dialog__countdown-label">segundos</span>
+            </div>
+          </div>
+        </div>
+      </dialog>
+    </main>
+  </body>
+</html>
