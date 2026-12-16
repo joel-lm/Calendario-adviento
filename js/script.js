@@ -31,16 +31,52 @@ const prizeCountdown = document.querySelector("#prize-countdown");
 const prizeTimeRemaining = document.querySelector("#prize-time-remaining");
 const surpriseCountdown = document.querySelector("#surprise-countdown");
 const musicDedication = document.querySelector("#music-dedication");
+const loveCards = document.querySelector("#love-cards");
+const loveCardsGrid = document.querySelector("#love-cards-grid");
+const loveCardsStatus = document.querySelector("#love-cards-status");
+const loveCardsFinal = document.querySelector("#love-cards-final");
 const countdownValues = Object.fromEntries(
 	[...surpriseCountdown.querySelectorAll("[data-countdown]")]
 		.map((element) => [element.dataset.countdown, element])
 );
 const SURPRISE_PLACEHOLDER = "Muy pronto encontrarás aquí un detalle hecho con mucho amor. ♡";
 const PRIZE_STORAGE_KEY = "advent-calendar-prize-claimed-at-2026";
+const LOVE_CARDS_STORAGE_KEY = "advent-calendar-day-4-discovered-cards-2026";
+const LOVE_CARD_DEDICATIONS = [
+	{
+		title: "Tu cabello",
+		message: "Me encanta tu cabello ondulado y ese color naranja tan bonito. Es una de esas cosas que te hacen tan tú, y que siempre me encanta mirar."
+	},
+	{
+		title: "Tu forma de ser",
+		message: "Me encanta tu personalidad, tu humor y esa manera tan tuya de hacerme reír. Contigo hasta los momentos más sencillos pueden convertirse en momentos especiales."
+	},
+	{
+		title: "Tus ojitos",
+		message: "Me encantan tus ojos, pero sobre todo cómo me miras y cómo se te achinan. No sé si te das cuenta, pero hay algo en esa mirada que me tiene completamente enamorado."
+	},
+	{
+		title: "Tus abrazos",
+		message: "Me encanta cuando me abrazas. Hay algo en estar entre tus brazos que me hace sentir tranquilo, querido y justo donde quiero estar."
+	},
+	{
+		title: "Tus detalles",
+		message: "Me encanta lo detallista que eres y cómo te preocupas por esas pequeñas cosas. Son gestos que quizás parecen simples, pero que para mí significan muchísimo."
+	},
+	{
+		title: "Tu esfuerzo",
+		message: "Admiro mucho lo mucho que te esfuerzas. Me gusta verte dar lo mejor de ti, perseguir lo que quieres y ponerle corazón a las cosas que haces."
+	},
+	{
+		title: "Simplemente tú",
+		message: "Y, por encima de todo, amo tu forma de ser. No quisiera que fueras diferente, porque precisamente todas esas pequeñas cosas que te hacen ser tú son las que me hacen elegirte y enamorarme cada día."
+	}
+];
 
 let countdownIntervalId = null;
 let activeCalendarDay = null;
 let backgroundMusicStarted = false;
+const discoveredLoveCards = new Set();
 
 const MUSIC_INITIAL_VOLUME = 0.35;
 const MUSIC_TARGET_VOLUME = 0.75;
@@ -136,11 +172,18 @@ function resetSurpriseContent() {
 	activeCalendarDay = null;
 	surpriseDialog.classList.remove("surprise-dialog--wide");
 	surpriseDialog.classList.remove("surprise-dialog--music");
+	surpriseDialog.classList.remove("surprise-dialog--love-cards");
 	openGiftButton.hidden = true;
 	loveLetter.hidden = true;
 	prizeGame.hidden = true;
 	prizeTicket.hidden = true;
 	musicDedication.hidden = true;
+	loveCards.hidden = true;
+	loveCardsGrid.replaceChildren();
+	loveCardsStatus.hidden = true;
+	loveCardsStatus.textContent = "";
+	loveCardsFinal.hidden = true;
+	loveCardsFinal.classList.remove("love-cards__final--visible");
 	prizeTicket.classList.remove("prize-ticket--unlocked");
 	prizeForm.hidden = false;
 	prizeForm.querySelector("button[type='submit']").disabled = false;
@@ -164,7 +207,7 @@ function showUnlockedSurprise(day) {
 	resetSurpriseContent();
 	setSurpriseDate(day);
 	activeCalendarDay = getCalendarDayNumber(day);
-	openGiftButton.hidden = activeCalendarDay !== 1 && activeCalendarDay !== 2 && activeCalendarDay !== 3;
+	openGiftButton.hidden = activeCalendarDay !== 1 && activeCalendarDay !== 2 && activeCalendarDay !== 3 && activeCalendarDay !== 4;
 
 	if (activeCalendarDay === 1) {
 		surpriseTitle.textContent = "Para ti, mi amor ♡";
@@ -176,6 +219,10 @@ function showUnlockedSurprise(day) {
 	} else if (activeCalendarDay === 3) {
 		surpriseTitle.textContent = "Una dedicatoria musical";
 		surpriseMessage.textContent = "Hay una canción que quería compartir contigo.";
+	} else if (activeCalendarDay === 4) {
+		surpriseDialog.classList.add("surprise-dialog--love-cards");
+		surpriseTitle.textContent = "7 cosas que amo de ti ♡";
+		surpriseMessage.textContent = "Preparé siete pequeñas dedicatorias para ti.";
 	}
 
 	surpriseDialog.showModal();
@@ -266,8 +313,91 @@ function showPrizeTicket(claimedAt = null) {
 	}
 }
 
+function loadDiscoveredLoveCards() {
+	try {
+		const storedCards = window.localStorage.getItem(LOVE_CARDS_STORAGE_KEY);
+		if (storedCards === null) {
+			return true;
+		}
+
+		const cardIds = JSON.parse(storedCards);
+		if (!Array.isArray(cardIds) || cardIds.some((id) => !Number.isInteger(id) || id < 1 || id > LOVE_CARD_DEDICATIONS.length)) {
+			throw new Error("El progreso guardado de las tarjetas no tiene un formato válido.");
+		}
+
+		cardIds.forEach((id) => discoveredLoveCards.add(id));
+		return true;
+	} catch (error) {
+		console.error("No se pudo leer el progreso de las tarjetas del día 4.", error);
+		return false;
+	}
+}
+
+function saveDiscoveredLoveCards() {
+	try {
+		window.localStorage.setItem(LOVE_CARDS_STORAGE_KEY, JSON.stringify([...discoveredLoveCards].sort((a, b) => a - b)));
+		return true;
+	} catch (error) {
+		console.error("No se pudo guardar el progreso de las tarjetas del día 4.", error);
+		return false;
+	}
+}
+
+function createLoveCard(card, index) {
+	const cardId = index + 1;
+	const opened = discoveredLoveCards.has(cardId);
+	const article = document.createElement("article");
+	article.className = `love-cards__card${opened ? " love-cards__card--opened" : ""}`;
+
+	const button = document.createElement("button");
+	button.className = "love-cards__trigger";
+	button.type = "button";
+	button.dataset.loveCard = String(cardId);
+	button.setAttribute("aria-expanded", String(opened));
+	button.setAttribute("aria-controls", `love-card-message-${cardId}`);
+
+	const number = document.createElement("span");
+	number.className = "love-cards__number";
+	number.textContent = String(cardId).padStart(2, "0");
+
+	const title = document.createElement("span");
+	title.className = "love-cards__title";
+	title.textContent = card.title;
+
+	const heart = document.createElement("span");
+	heart.className = "love-cards__heart";
+	heart.setAttribute("aria-hidden", "true");
+	heart.textContent = opened ? "♥" : "♡";
+
+	button.append(number, title, heart);
+
+	const message = document.createElement("p");
+	message.className = "love-cards__message";
+	message.id = `love-card-message-${cardId}`;
+	message.hidden = !opened;
+	message.textContent = card.message;
+	article.append(button, message);
+
+	return article;
+}
+
+function showLoveCards() {
+	surpriseMessage.hidden = true;
+	loveCards.hidden = false;
+	loveCardsStatus.hidden = loadDiscoveredLoveCards();
+	if (!loveCardsStatus.hidden) {
+		loveCardsStatus.textContent = "No se pudo leer el progreso guardado. Las tarjetas se podrán abrir, pero quizá no se conserve el progreso.";
+	}
+
+	loveCardsGrid.replaceChildren(...LOVE_CARD_DEDICATIONS.map(createLoveCard));
+	loveCardsFinal.hidden = discoveredLoveCards.size < LOVE_CARD_DEDICATIONS.length;
+	if (!loveCardsFinal.hidden) {
+		window.requestAnimationFrame(() => loveCardsFinal.classList.add("love-cards__final--visible"));
+	}
+}
+
 function openGiftContent() {
-	if (activeCalendarDay !== 1 && activeCalendarDay !== 2 && activeCalendarDay !== 3) {
+	if (activeCalendarDay !== 1 && activeCalendarDay !== 2 && activeCalendarDay !== 3 && activeCalendarDay !== 4) {
 		return;
 	}
 
@@ -302,6 +432,10 @@ function openGiftContent() {
 		surpriseDialog.classList.add("surprise-dialog--music");
 		surpriseTitle.hidden = true;
 		musicDedication.hidden = false;
+	}
+
+	if (activeCalendarDay === 4) {
+		showLoveCards();
 	}
 }
 
@@ -451,6 +585,37 @@ calendarGrid.addEventListener("click", (event) => {
 
 closeDialogButton.addEventListener("click", () => surpriseDialog.close());
 openGiftButton.addEventListener("click", openGiftContent);
+loveCardsGrid.addEventListener("click", (event) => {
+	const button = event.target.closest("button[data-love-card]");
+	if (!button || activeCalendarDay !== 4) {
+		return;
+	}
+
+	const cardId = Number(button.dataset.loveCard);
+	if (!Number.isInteger(cardId) || cardId < 1 || cardId > LOVE_CARD_DEDICATIONS.length || discoveredLoveCards.has(cardId)) {
+		return;
+	}
+
+	discoveredLoveCards.add(cardId);
+	const article = button.closest(".love-cards__card");
+	const message = article.querySelector(".love-cards__message");
+	button.setAttribute("aria-expanded", "true");
+	button.querySelector(".love-cards__heart").textContent = "♥";
+	article.classList.add("love-cards__card--opened");
+	message.hidden = false;
+
+	if (saveDiscoveredLoveCards()) {
+		loveCardsStatus.hidden = true;
+	} else {
+		loveCardsStatus.hidden = false;
+		loveCardsStatus.textContent = "La tarjeta se abrió, pero no se pudo guardar el progreso. Activa el almacenamiento del navegador e inténtalo de nuevo.";
+	}
+
+	if (discoveredLoveCards.size === LOVE_CARD_DEDICATIONS.length) {
+		loveCardsFinal.hidden = false;
+		window.requestAnimationFrame(() => loveCardsFinal.classList.add("love-cards__final--visible"));
+	}
+});
 prizeForm.addEventListener("submit", (event) => {
 	event.preventDefault();
 	const answer = normalizeAnswer(prizeAnswer.value);
