@@ -590,10 +590,18 @@ video {
   width: min(94vw, 44rem);
 }
 
+.surprise-dialog--blind-date {
+  width: min(94vw, 36rem);
+}
+
 .surprise-dialog__content [hidden],
 .love-letter[hidden],
 .prize-game[hidden],
 .prize-ticket[hidden],
+.blind-date[hidden],
+.blind-date__form[hidden],
+.blind-date__gifts[hidden],
+.blind-date__prize[hidden],
 .music-dedication[hidden],
 .love-cards[hidden],
 .love-cards__message[hidden],
@@ -891,6 +899,201 @@ video {
   font-variant-numeric: tabular-nums;
   font-size: 0.95rem;
   font-weight: 700;
+}
+
+.blind-date {
+  margin-top: 0.9rem;
+}
+
+.blind-date__form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.blind-date__question {
+  max-width: 25rem;
+  color: var(--color-pine);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.12rem, 5vw, 1.38rem);
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.blind-date__input {
+  width: min(100%, 22rem);
+  min-height: 2.9rem;
+  margin-top: 0.85rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgb(49 87 70 / 38%);
+  border-radius: 0.55rem;
+  background: #fff;
+  color: var(--color-ink);
+  text-align: center;
+}
+
+.blind-date__input:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.blind-date__check {
+  margin-top: 0.85rem;
+}
+
+.blind-date__feedback {
+  min-height: 1.35rem;
+  margin: 0.65rem 0 0;
+  color: var(--color-pine);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.blind-date__gifts {
+  display: grid;
+  max-width: 27rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.45rem, 3vw, 1rem);
+  align-items: end;
+  margin: 1.25rem auto 0;
+  opacity: 0;
+}
+
+.blind-date__gifts--visible,
+.blind-date__gifts--chosen {
+  opacity: 1;
+}
+
+.blind-date__gifts--visible .blind-date__gift {
+  animation: blind-gift-arrive 600ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.blind-date__gifts--visible .blind-date__gift:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.blind-date__gifts--visible .blind-date__gift:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.blind-date__gift {
+  display: grid;
+  width: 100%;
+  min-width: 44px;
+  min-height: 0;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 0.85rem;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform-origin: center bottom;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.blind-date__gift:not(:disabled):hover {
+  filter: drop-shadow(0 0.45rem 0.55rem rgb(169 54 59 / 14%));
+  transform: translateY(-5px) scale(1.02);
+}
+
+.blind-date__gift:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 4px;
+}
+
+.blind-date__gift img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.blind-date__gift--opening {
+  animation: blind-gift-open 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.blind-date__gift--leaving {
+  animation: blind-gift-leave 420ms ease-in both;
+}
+
+.blind-date__gift--chosen {
+  grid-column: 2;
+  justify-self: center;
+  width: min(100%, 9rem);
+}
+
+.blind-date__prize {
+  position: relative;
+  max-width: 29rem;
+  margin: 1.2rem auto 0;
+  padding: 1.15rem clamp(0.9rem, 4vw, 1.4rem);
+  border: 1px solid rgb(189 145 72 / 55%);
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 12% 18%, rgb(189 145 72 / 12%), transparent 24%),
+    radial-gradient(circle at 88% 82%, rgb(169 54 59 / 8%), transparent 28%),
+    linear-gradient(145deg, #fffdf7, #faeedb);
+  box-shadow: 0 0.55rem 1.25rem rgb(57 47 42 / 12%);
+  opacity: 0;
+  transform: translateY(0.65rem) scale(0.97);
+}
+
+.blind-date__prize--visible {
+  animation: blind-prize-reveal 750ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.blind-date__sparkles {
+  margin-bottom: 0.35rem;
+  color: var(--color-gold);
+  letter-spacing: 0.3em;
+  animation: decor-twinkle 2.8s ease-in-out infinite alternate;
+}
+
+.blind-date__sparkles span {
+  color: var(--color-red);
+}
+
+.blind-date__prize-title {
+  margin: 0 0 0.75rem;
+  color: var(--color-red);
+  font-family: "Lobster", cursive;
+  font-size: clamp(1.65rem, 8vw, 2.25rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.blind-date__prize p {
+  margin: 0.65rem 0 0;
+  color: #493b34;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(0.92rem, 3.8vw, 1.02rem);
+  line-height: 1.58;
+}
+
+@keyframes blind-gift-arrive {
+  from { opacity: 0; transform: translateY(0.75rem) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes blind-gift-open {
+  0% { transform: scale(1) rotate(0); }
+  35% { transform: scale(1.12) rotate(-4deg); }
+  68% { transform: scale(1.06) rotate(4deg); }
+  100% { transform: scale(1.16) rotate(0); filter: drop-shadow(0 0 0.55rem rgb(189 145 72 / 48%)); }
+}
+
+@keyframes blind-gift-leave {
+  to { opacity: 0; transform: scale(0.55) translateY(0.5rem); }
+}
+
+@keyframes blind-prize-reveal {
+  0% { opacity: 0; transform: translateY(0.65rem) scale(0.97); }
+  65% { opacity: 1; transform: translateY(-0.15rem) scale(1.015); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .music-dedication {

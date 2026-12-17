@@ -120,6 +120,32 @@
               <span id="prize-time-remaining"></span>
             </div>
           </section>
+          <section class="blind-date" id="blind-date" aria-labelledby="blind-date-question" hidden>
+            <form class="blind-date__form" id="blind-date-form">
+              <label class="blind-date__question" id="blind-date-question" for="blind-date-answer">¿Cuál es la fecha de nuestra primera foto? 📸</label>
+              <input class="blind-date__input" id="blind-date-answer" name="answer" type="text" autocomplete="off" required>
+              <button class="surprise-dialog__button blind-date__check" type="submit">Comprobar respuesta</button>
+              <p class="blind-date__feedback" id="blind-date-feedback" role="status" aria-live="polite"></p>
+            </form>
+            <div class="blind-date__gifts" id="blind-date-gifts" role="group" aria-label="Tres regalos idénticos" hidden>
+              <button class="blind-date__gift" type="button" data-gift="1" aria-label="Elegir el primer regalo">
+                <img src="public/images/regalopompom.png" alt="">
+              </button>
+              <button class="blind-date__gift" type="button" data-gift="2" aria-label="Elegir el segundo regalo">
+                <img src="public/images/regalopompom.png" alt="">
+              </button>
+              <button class="blind-date__gift" type="button" data-gift="3" aria-label="Elegir el tercer regalo">
+                <img src="public/images/regalopompom.png" alt="">
+              </button>
+            </div>
+            <article class="blind-date__prize" id="blind-date-prize" aria-labelledby="blind-date-prize-title" tabindex="-1" hidden>
+              <div class="blind-date__sparkles" aria-hidden="true">✦ <span>♡</span> ✦</div>
+              <h3 class="blind-date__prize-title" id="blind-date-prize-title">¡UNA CITA A CIEGAS! ♡</h3>
+              <p>Esta vez no tendrás que preocuparte por planear nada. Solo tienes que prepararte y dejarte sorprender.</p>
+              <p>No sabrás a dónde iremos, qué haremos ni qué tengo preparado para ti. Lo único que puedo adelantarte es que quiero que disfrutes cada momento.</p>
+              <p>Así que confía en mí, ponte bonita y déjame encargarme del resto. ♡</p>
+            </article>
+          </section>
           <section class="music-dedication" id="music-dedication" aria-labelledby="music-dedication-title" hidden>
             <img class="music-dedication__art" src="public/images/pompommusic.png" alt="Pompompurin escuchando música con audífonos">
             <h3 class="music-dedication__title" id="music-dedication-title">Hay melodías que me llevan a ti ♡</h3>

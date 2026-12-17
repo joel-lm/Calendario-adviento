@@ -1,7 +1,7 @@
 "use strict";
 
 const TIME_ZONE = "America/Guayaquil";
-const TEST_MODE = false;
+const TEST_MODE = false
 const CALENDAR_YEAR = 2026;
 const FIRST_DAY = 13;
 const LAST_DAY = 25;
@@ -35,6 +35,12 @@ const loveCards = document.querySelector("#love-cards");
 const loveCardsGrid = document.querySelector("#love-cards-grid");
 const loveCardsStatus = document.querySelector("#love-cards-status");
 const loveCardsFinal = document.querySelector("#love-cards-final");
+const blindDate = document.querySelector("#blind-date");
+const blindDateForm = document.querySelector("#blind-date-form");
+const blindDateAnswer = document.querySelector("#blind-date-answer");
+const blindDateFeedback = document.querySelector("#blind-date-feedback");
+const blindDateGifts = document.querySelector("#blind-date-gifts");
+const blindDatePrize = document.querySelector("#blind-date-prize");
 const countdownValues = Object.fromEntries(
 	[...surpriseCountdown.querySelectorAll("[data-countdown]")]
 		.map((element) => [element.dataset.countdown, element])
@@ -42,6 +48,7 @@ const countdownValues = Object.fromEntries(
 const SURPRISE_PLACEHOLDER = "Muy pronto encontrarás aquí un detalle hecho con mucho amor. ♡";
 const PRIZE_STORAGE_KEY = "advent-calendar-prize-claimed-at-2026";
 const LOVE_CARDS_STORAGE_KEY = "advent-calendar-day-4-discovered-cards-2026";
+const BLIND_DATE_STORAGE_KEY = "advent-calendar-day-5-blind-date-2026";
 const LOVE_CARD_DEDICATIONS = [
 	{
 		title: "Tu cabello",
@@ -173,10 +180,27 @@ function resetSurpriseContent() {
 	surpriseDialog.classList.remove("surprise-dialog--wide");
 	surpriseDialog.classList.remove("surprise-dialog--music");
 	surpriseDialog.classList.remove("surprise-dialog--love-cards");
+	surpriseDialog.classList.remove("surprise-dialog--blind-date");
 	openGiftButton.hidden = true;
 	loveLetter.hidden = true;
 	prizeGame.hidden = true;
 	prizeTicket.hidden = true;
+	blindDate.hidden = true;
+	blindDateForm.hidden = false;
+	blindDateAnswer.value = "";
+	blindDateFeedback.textContent = "";
+	blindDateGifts.hidden = true;
+	blindDatePrize.hidden = true;
+	blindDateGifts.classList.remove("blind-date__gifts--chosen");
+	blindDateGifts.classList.remove("blind-date__gifts--visible");
+	blindDatePrize.classList.remove("blind-date__prize--visible");
+	blindDateAnswer.disabled = false;
+	blindDateForm.querySelector("button[type='submit']").disabled = false;
+	blindDateGifts.querySelectorAll(".blind-date__gift").forEach((gift) => {
+		gift.disabled = false;
+		gift.classList.remove("blind-date__gift--opening", "blind-date__gift--chosen", "blind-date__gift--leaving");
+		gift.hidden = false;
+	});
 	musicDedication.hidden = true;
 	loveCards.hidden = true;
 	loveCardsGrid.replaceChildren();
@@ -207,7 +231,7 @@ function showUnlockedSurprise(day) {
 	resetSurpriseContent();
 	setSurpriseDate(day);
 	activeCalendarDay = getCalendarDayNumber(day);
-	openGiftButton.hidden = activeCalendarDay !== 1 && activeCalendarDay !== 2 && activeCalendarDay !== 3 && activeCalendarDay !== 4;
+	openGiftButton.hidden = activeCalendarDay !== 1 && activeCalendarDay !== 2 && activeCalendarDay !== 3 && activeCalendarDay !== 4 && activeCalendarDay !== 5;
 
 	if (activeCalendarDay === 1) {
 		surpriseTitle.textContent = "Para ti, mi amor ♡";
@@ -223,6 +247,10 @@ function showUnlockedSurprise(day) {
 		surpriseDialog.classList.add("surprise-dialog--love-cards");
 		surpriseTitle.textContent = "7 cosas que amo de ti ♡";
 		surpriseMessage.textContent = "Preparé siete pequeñas dedicatorias para ti.";
+	} else if (activeCalendarDay === 5) {
+		surpriseDialog.classList.add("surprise-dialog--blind-date");
+		surpriseTitle.textContent = "Una sorpresa para ti";
+		surpriseMessage.textContent = "Hay un pequeño misterio que debes descubrir antes de elegir.";
 	}
 
 	surpriseDialog.showModal();
@@ -396,8 +424,80 @@ function showLoveCards() {
 	}
 }
 
+function isBlindDateAnswerCorrect(answer) {
+	const normalized = normalizeAnswer(answer).replace(/[^\w\s/.-]/g, "");
+
+	if (normalized.includes("11") && normalized.includes("abril")) {
+		return true;
+	}
+
+	if (normalized.includes("sabado") || normalized.includes("saturday")) {
+		return true;
+	}
+
+	return /(?:^|\D)11(?:\s*[-/.]\s*)(?:04|4)(?:\s*[-/.]\s*2026)?(?:\D|$)/.test(normalized);
+}
+
+function loadBlindDateProgress() {
+	try {
+		const stored = window.localStorage.getItem(BLIND_DATE_STORAGE_KEY);
+		if (stored === null) {
+			return { available: true, answered: false, selectedGift: null };
+		}
+
+		const progress = JSON.parse(stored);
+		const validGift = progress.selectedGift !== null && Number.isInteger(progress.selectedGift) && progress.selectedGift >= 1 && progress.selectedGift <= 3;
+		if (typeof progress.answered !== "boolean" || (progress.selectedGift !== null && !validGift)) {
+			throw new Error("El progreso guardado del día 5 no tiene un formato válido.");
+		}
+
+		return { available: true, answered: progress.answered, selectedGift: progress.selectedGift };
+	} catch (error) {
+		console.error("No se pudo leer el progreso del día 5.", error);
+		return { available: false, answered: false, selectedGift: null };
+	}
+}
+
+function saveBlindDateProgress(answered, selectedGift) {
+	try {
+		window.localStorage.setItem(BLIND_DATE_STORAGE_KEY, JSON.stringify({ answered, selectedGift }));
+		return true;
+	} catch (error) {
+		console.error("No se pudo guardar el progreso del día 5.", error);
+		return false;
+	}
+}
+
+function revealBlindDatePrize() {
+	surpriseTitle.textContent = "¡UNA CITA A CIEGAS! ♡";
+	blindDateGifts.classList.add("blind-date__gifts--chosen");
+	blindDatePrize.hidden = false;
+	window.requestAnimationFrame(() => blindDatePrize.classList.add("blind-date__prize--visible"));
+	blindDatePrize.focus({ preventScroll: true });
+}
+
+function showBlindDateGifts(progress) {
+	blindDateForm.hidden = true;
+	blindDateGifts.hidden = false;
+
+	if (progress.selectedGift !== null) {
+		blindDateGifts.querySelectorAll(".blind-date__gift").forEach((gift) => {
+			gift.disabled = true;
+			if (Number(gift.dataset.gift) !== progress.selectedGift) {
+				gift.hidden = true;
+			} else {
+				gift.classList.add("blind-date__gift--chosen");
+			}
+		});
+		revealBlindDatePrize();
+	} else {
+		surpriseTitle.textContent = "Elige tu sorpresa ♡";
+		window.requestAnimationFrame(() => blindDateGifts.classList.add("blind-date__gifts--visible"));
+	}
+}
+
 function openGiftContent() {
-	if (activeCalendarDay !== 1 && activeCalendarDay !== 2 && activeCalendarDay !== 3 && activeCalendarDay !== 4) {
+	if (activeCalendarDay !== 1 && activeCalendarDay !== 2 && activeCalendarDay !== 3 && activeCalendarDay !== 4 && activeCalendarDay !== 5) {
 		return;
 	}
 
@@ -436,6 +536,25 @@ function openGiftContent() {
 
 	if (activeCalendarDay === 4) {
 		showLoveCards();
+	}
+
+	if (activeCalendarDay === 5) {
+		surpriseMessage.hidden = true;
+		blindDate.hidden = false;
+		const progress = loadBlindDateProgress();
+		if (!progress.available) {
+			blindDateFeedback.textContent = "No se pudo consultar el progreso guardado. Activa el almacenamiento del navegador e inténtalo de nuevo.";
+			blindDateForm.hidden = false;
+			blindDateAnswer.disabled = true;
+			blindDateForm.querySelector("button[type='submit']").disabled = true;
+			return;
+		}
+
+		if (progress.answered) {
+			showBlindDateGifts(progress);
+		} else {
+			blindDateAnswer.focus();
+		}
 	}
 }
 
@@ -628,6 +747,68 @@ prizeForm.addEventListener("submit", (event) => {
 
 	prizeFeedback.textContent = "Casi, mi amor. ¡Inténtalo de nuevo! ♡";
 	prizeAnswer.focus();
+});
+blindDateForm.addEventListener("submit", (event) => {
+	event.preventDefault();
+
+	if (!isBlindDateAnswerCorrect(blindDateAnswer.value)) {
+		blindDateFeedback.textContent = "Casi, mi amor. Piensa con cariño y vuelve a intentarlo ♡";
+		blindDateAnswer.focus();
+		return;
+	}
+
+	blindDateFeedback.textContent = "¡Correcto! Ahora elige tu regalo sorpresa…";
+	if (!saveBlindDateProgress(true, null)) {
+		blindDateFeedback.textContent = "¡Correcto! Pero no se pudo guardar el progreso. Activa el almacenamiento del navegador e inténtalo de nuevo.";
+		return;
+	}
+
+	surpriseTitle.textContent = "Elige tu sorpresa ♡";
+	window.requestAnimationFrame(() => showBlindDateGifts({ answered: true, selectedGift: null }));
+});
+blindDateGifts.addEventListener("click", (event) => {
+	if (activeCalendarDay !== 5) {
+		return;
+	}
+
+	const chosenGift = event.target.closest("button[data-gift]");
+	if (!chosenGift || chosenGift.disabled) {
+		return;
+	}
+
+	const giftNumber = Number(chosenGift.dataset.gift);
+	if (!Number.isInteger(giftNumber) || giftNumber < 1 || giftNumber > 3) {
+		return;
+	}
+
+	surpriseTitle.textContent = "¡UNA CITA A CIEGAS! ♡";
+	blindDateGifts.querySelectorAll(".blind-date__gift").forEach((gift) => {
+		gift.disabled = true;
+	});
+	chosenGift.classList.add("blind-date__gift--opening", "blind-date__gift--chosen");
+
+	const saveSucceeded = saveBlindDateProgress(true, giftNumber);
+	blindDateGifts.querySelectorAll(".blind-date__gift").forEach((gift) => {
+		if (gift !== chosenGift) {
+			gift.classList.add("blind-date__gift--leaving");
+		}
+	});
+
+	window.setTimeout(() => {
+		blindDateGifts.querySelectorAll(".blind-date__gift").forEach((gift) => {
+			if (gift !== chosenGift) {
+				gift.hidden = true;
+			}
+		});
+		blindDateGifts.classList.add("blind-date__gifts--chosen");
+		blindDatePrize.hidden = false;
+		window.requestAnimationFrame(() => blindDatePrize.classList.add("blind-date__prize--visible"));
+		blindDatePrize.focus({ preventScroll: true });
+		if (!saveSucceeded) {
+			blindDateFeedback.textContent = "El regalo se abrió, pero no se pudo guardar la elección. Activa el almacenamiento del navegador e inténtalo de nuevo.";
+			blindDateFeedback.hidden = false;
+		}
+	}, 650);
 });
 claimPrizeButton.addEventListener("click", () => {
 	const claim = getPrizeClaimTimestamp();
