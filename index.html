@@ -146,6 +146,35 @@
               <p>Así que confía en mí, ponte bonita y déjame encargarme del resto. ♡</p>
             </article>
           </section>
+          <section class="christmas-run" id="christmas-run" aria-labelledby="christmas-run-title" hidden>
+            <h3 class="christmas-run__title" id="christmas-run-title">Pompompurin's Christmas Run</h3>
+            <div class="christmas-run__hud" aria-label="Marcador">
+              <p>Puntuación <output id="christmas-run-score">0</output></p>
+              <p>Récord <output id="christmas-run-record">0</output></p>
+            </div>
+            <div class="christmas-run__scene" id="christmas-run-scene" tabindex="0" role="application" aria-label="Juego: toca o presiona espacio para saltar">
+              <span class="christmas-run__tree christmas-run__tree--far" aria-hidden="true"></span>
+              <span class="christmas-run__tree christmas-run__tree--near" aria-hidden="true"></span>
+              <span class="christmas-run__tree christmas-run__tree--right" aria-hidden="true"></span>
+              <span class="christmas-run__snowbank" aria-hidden="true"></span>
+              <div class="christmas-run__ground" aria-hidden="true"></div>
+              <img class="christmas-run__player" id="christmas-run-player" alt="Pompompurin corriendo por la nieve" draggable="false">
+              <div class="christmas-run__obstacle christmas-run__obstacle--gift" data-obstacle="0" aria-hidden="true" hidden><span></span></div>
+              <div class="christmas-run__obstacle christmas-run__obstacle--snowman" data-obstacle="1" aria-hidden="true" hidden><span></span></div>
+              <div class="christmas-run__obstacle christmas-run__obstacle--candy" data-obstacle="2" aria-hidden="true" hidden><span></span></div>
+              <div class="christmas-run__overlay christmas-run__overlay--start" id="christmas-run-start-screen">
+                <p class="christmas-run__instruction">¡Toca la pantalla para saltar los obstáculos!</p>
+                <button class="christmas-run__button" id="christmas-run-start" type="button" disabled>JUGAR</button>
+              </div>
+              <div class="christmas-run__overlay christmas-run__overlay--game-over" id="christmas-run-game-over" hidden>
+                <p class="christmas-run__game-over-title">¡Uy! Pompompurin se tropezó</p>
+                <p class="christmas-run__final-score">Puntuación: <output id="christmas-run-final-score">0</output></p>
+                <button class="christmas-run__button" id="christmas-run-retry" type="button">INTENTAR DE NUEVO</button>
+              </div>
+              <p class="christmas-run__milestone" id="christmas-run-milestone" role="status" aria-live="polite" hidden>¡Lo lograste, mi aventurera favorita! ♡</p>
+            </div>
+            <p class="christmas-run__status" id="christmas-run-status" role="status" aria-live="polite">Cargando los 18 sprites…</p>
+          </section>
           <section class="music-dedication" id="music-dedication" aria-labelledby="music-dedication-title" hidden>
             <img class="music-dedication__art" src="public/images/pompommusic.png" alt="Pompompurin escuchando música con audífonos">
             <h3 class="music-dedication__title" id="music-dedication-title">Hay melodías que me llevan a ti ♡</h3>

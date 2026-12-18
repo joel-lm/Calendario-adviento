@@ -41,6 +41,26 @@ const blindDateAnswer = document.querySelector("#blind-date-answer");
 const blindDateFeedback = document.querySelector("#blind-date-feedback");
 const blindDateGifts = document.querySelector("#blind-date-gifts");
 const blindDatePrize = document.querySelector("#blind-date-prize");
+const christmasRun = document.querySelector("#christmas-run");
+const christmasRunScene = document.querySelector("#christmas-run-scene");
+const christmasRunPlayer = document.querySelector("#christmas-run-player");
+const christmasRunScore = document.querySelector("#christmas-run-score");
+const christmasRunRecord = document.querySelector("#christmas-run-record");
+const christmasRunFinalScore = document.querySelector("#christmas-run-final-score");
+const christmasRunStartScreen = document.querySelector("#christmas-run-start-screen");
+const christmasRunGameOver = document.querySelector("#christmas-run-game-over");
+const christmasRunStartButton = document.querySelector("#christmas-run-start");
+const christmasRunRetryButton = document.querySelector("#christmas-run-retry");
+const christmasRunMilestone = document.querySelector("#christmas-run-milestone");
+const christmasRunStatus = document.querySelector("#christmas-run-status");
+const christmasRunObstacles = [...christmasRun.querySelectorAll("[data-obstacle]")].map((element) => ({
+	element,
+	x: 0,
+	width: 0,
+	height: 0,
+	bottom: 0,
+	active: false
+}));
 const countdownValues = Object.fromEntries(
 	[...surpriseCountdown.querySelectorAll("[data-countdown]")]
 		.map((element) => [element.dataset.countdown, element])
@@ -49,6 +69,59 @@ const SURPRISE_PLACEHOLDER = "Muy pronto encontrarás aquí un detalle hecho con
 const PRIZE_STORAGE_KEY = "advent-calendar-prize-claimed-at-2026";
 const LOVE_CARDS_STORAGE_KEY = "advent-calendar-day-4-discovered-cards-2026";
 const BLIND_DATE_STORAGE_KEY = "advent-calendar-day-5-blind-date-2026";
+const CHRISTMAS_RUN_RECORD_KEY = "advent-calendar-day-6-christmas-run-record-2026";
+const CHRISTMAS_RUN_SPRITE_PATHS = [
+	"public/images/sprites/images/Sin-título-1_01.png",
+	"public/images/sprites/images/Sin-título-1_02.png",
+	"public/images/sprites/images/Sin-título-1_03.png",
+	"public/images/sprites/images/Sin-título-1_04.png",
+	"public/images/sprites/images/Sin-título-1_05.png",
+	"public/images/sprites/images/Sin-título-1_06.png",
+	"public/images/sprites/images/Sin-título-1_07.png",
+	"public/images/sprites/images/Sin-título-1_08.png",
+	"public/images/sprites/images/Sin-título-1_09.png",
+	"public/images/sprites/images/Sin-título-1_10.png",
+	"public/images/sprites/images/Sin-título-1_11.png",
+	"public/images/sprites/images/Sin-título-1_12.png",
+	"public/images/sprites/images/Sin-título-1_13.png",
+	"public/images/sprites/images/Sin-título-1_14.png",
+	"public/images/sprites/images/Sin-título-1_15.png",
+	"public/images/sprites/images/Sin-título-1_16.png",
+	"public/images/sprites/images/Sin-título-1_17.png",
+	"public/images/sprites/images/Sin-título-1_18.png"
+];
+const CHRISTMAS_RUN_FRAMES = {
+	run: CHRISTMAS_RUN_SPRITE_PATHS.slice(0, 6),
+	jump: CHRISTMAS_RUN_SPRITE_PATHS.slice(6, 12),
+	crash: CHRISTMAS_RUN_SPRITE_PATHS.slice(12, 18)
+};
+const CHRISTMAS_RUN_VISIBLE_BOUNDS = new Map([
+	[CHRISTMAS_RUN_SPRITE_PATHS[0], { top: 80, bottom: 46 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[1], { top: 82, bottom: 49 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[2], { top: 82, bottom: 54 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[3], { top: 78, bottom: 56 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[4], { top: 78, bottom: 52 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[5], { top: 80, bottom: 50 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[6], { top: 101, bottom: 48 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[7], { top: 89, bottom: 49 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[8], { top: 61, bottom: 90 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[9], { top: 25, bottom: 114 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[10], { top: 65, bottom: 83 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[11], { top: 117, bottom: 27 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[12], { top: 32, bottom: 82 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[13], { top: 61, bottom: 79 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[14], { top: 55, bottom: 66 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[15], { top: 90, bottom: 81 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[16], { top: 98, bottom: 71 }],
+	[CHRISTMAS_RUN_SPRITE_PATHS[17], { top: 149, bottom: 70 }]
+]);
+const CHRISTMAS_RUN_SPRITES = new Map(
+	CHRISTMAS_RUN_SPRITE_PATHS.map((path) => {
+		const image = new Image();
+		image.decoding = "async";
+		return [path, image];
+	})
+);
 const LOVE_CARD_DEDICATIONS = [
 	{
 		title: "Tu cabello",
@@ -84,6 +157,33 @@ let countdownIntervalId = null;
 let activeCalendarDay = null;
 let backgroundMusicStarted = false;
 const discoveredLoveCards = new Set();
+const christmasRunGame = {
+	state: "ready",
+	score: 0,
+	record: 0,
+	persistedRecord: 0,
+	distance: 0,
+	speed: 310,
+	sceneWidth: 0,
+	sceneHeight: 0,
+	playerX: 0,
+	playerWidth: 0,
+	playerHeight: 0,
+	playerBottom: 0,
+	jumpHeight: 0,
+	jumpElapsed: 0,
+	runElapsed: 0,
+	spawnTimer: 1.05,
+	nextObstacle: 0,
+	crashElapsed: 0,
+	lastFrame: null,
+	currentSprite: "",
+	animationId: null,
+	milestoneShown: false,
+	milestoneTimeoutId: null,
+	spritesReady: false,
+	recordLoaded: false
+};
 
 const MUSIC_INITIAL_VOLUME = 0.35;
 const MUSIC_TARGET_VOLUME = 0.75;
@@ -174,13 +274,356 @@ function getCalendarDayNumber(day) {
 	return day - FIRST_DAY + 1;
 }
 
+function setChristmasRunSprite(path) {
+	if (christmasRunGame.currentSprite === path) {
+		return;
+	}
+
+	christmasRunPlayer.src = path;
+	christmasRunGame.currentSprite = path;
+}
+
+function preloadChristmasRunSprites() {
+	const requests = CHRISTMAS_RUN_SPRITE_PATHS.map((path) => {
+		const image = CHRISTMAS_RUN_SPRITES.get(path);
+		return new Promise((resolve) => {
+			image.addEventListener("load", () => resolve({ path, loaded: true }), { once: true });
+			image.addEventListener("error", () => resolve({ path, loaded: false }), { once: true });
+			image.src = path;
+
+			if (image.complete) {
+				resolve({ path, loaded: image.naturalWidth > 0 });
+			}
+		});
+	});
+
+	Promise.all(requests).then((results) => {
+		const failedSprites = results.filter((result) => !result.loaded).map((result) => result.path);
+		christmasRunGame.spritesReady = failedSprites.length === 0;
+		christmasRunStartButton.disabled = !christmasRunGame.spritesReady;
+
+		if (failedSprites.length > 0) {
+			console.error("No se pudieron cargar los sprites del juego.", failedSprites);
+			christmasRunStatus.textContent = `No se pudieron cargar estos sprites: ${failedSprites.join(", ")}`;
+			return;
+		}
+
+		if (christmasRunStatus.textContent === "Cargando los 18 sprites…") {
+			christmasRunStatus.textContent = "";
+		}
+		setChristmasRunSprite(CHRISTMAS_RUN_FRAMES.run[0]);
+	});
+}
+
+function updateChristmasRunRecordDisplay() {
+	christmasRunRecord.value = String(christmasRunGame.record);
+	christmasRunRecord.textContent = String(christmasRunGame.record);
+}
+
+function loadChristmasRunRecord() {
+	if (christmasRunGame.recordLoaded) {
+		return;
+	}
+
+	christmasRunGame.recordLoaded = true;
+	try {
+		const savedRecord = window.localStorage.getItem(CHRISTMAS_RUN_RECORD_KEY);
+		if (savedRecord !== null) {
+			const record = Number(savedRecord);
+			if (!Number.isSafeInteger(record) || record < 0) {
+				throw new Error("El récord guardado no es un número entero válido.");
+			}
+			christmasRunGame.record = record;
+			christmasRunGame.persistedRecord = record;
+		}
+		updateChristmasRunRecordDisplay();
+	} catch (error) {
+		console.error("No se pudo leer el récord del día 6.", error);
+		christmasRunStatus.textContent = "No se pudo leer el récord guardado. Puedes jugar, pero quizá no se conserve tu puntuación.";
+	}
+}
+
+function saveChristmasRunRecord() {
+	try {
+		window.localStorage.setItem(CHRISTMAS_RUN_RECORD_KEY, String(christmasRunGame.record));
+		christmasRunGame.persistedRecord = christmasRunGame.record;
+		return true;
+	} catch (error) {
+		console.error("No se pudo guardar el récord del día 6.", error);
+		christmasRunStatus.textContent = "No se pudo guardar el récord. Activa el almacenamiento del navegador e inténtalo de nuevo.";
+		return false;
+	}
+}
+
+function stopChristmasRunLoop() {
+	if (christmasRunGame.animationId !== null) {
+		window.cancelAnimationFrame(christmasRunGame.animationId);
+		christmasRunGame.animationId = null;
+	}
+	christmasRunGame.lastFrame = null;
+}
+
+function resetChristmasRun() {
+	stopChristmasRunLoop();
+	if (christmasRunGame.milestoneTimeoutId !== null) {
+		window.clearTimeout(christmasRunGame.milestoneTimeoutId);
+		christmasRunGame.milestoneTimeoutId = null;
+	}
+
+	christmasRunGame.state = "ready";
+	christmasRunGame.score = 0;
+	christmasRunGame.distance = 0;
+	christmasRunGame.speed = 310;
+	christmasRunGame.jumpHeight = 0;
+	christmasRunGame.jumpElapsed = -1;
+	christmasRunGame.runElapsed = 0;
+	christmasRunGame.spawnTimer = 1.05;
+	christmasRunGame.nextObstacle = 0;
+	christmasRunGame.crashElapsed = 0;
+	christmasRunGame.milestoneShown = false;
+	christmasRunScore.value = "0";
+	christmasRunScore.textContent = "0";
+	christmasRunFinalScore.value = "0";
+	christmasRunFinalScore.textContent = "0";
+	christmasRunStartScreen.hidden = false;
+	christmasRunGameOver.hidden = true;
+	christmasRunMilestone.hidden = true;
+	christmasRunStartButton.disabled = !christmasRunGame.spritesReady;
+	christmasRunScene.classList.remove("christmas-run__scene--running");
+	christmasRunScene.style.setProperty("--ground-shift", "0px");
+	christmasRunPlayer.style.transform = "translate3d(0, 0, 0)";
+	christmasRunObstacles.forEach((obstacle) => {
+		obstacle.active = false;
+		obstacle.element.hidden = true;
+		obstacle.element.style.transform = "translate3d(0, 0, 0)";
+	});
+	setChristmasRunSprite(CHRISTMAS_RUN_FRAMES.run[0]);
+	updateChristmasRunRecordDisplay();
+}
+
+function updateChristmasRunMetrics() {
+	christmasRunGame.sceneWidth = christmasRunScene.clientWidth;
+	christmasRunGame.sceneHeight = christmasRunScene.clientHeight;
+	christmasRunGame.playerWidth = christmasRunPlayer.offsetWidth;
+	christmasRunGame.playerHeight = christmasRunPlayer.offsetHeight;
+	christmasRunGame.playerX = Number.parseFloat(window.getComputedStyle(christmasRunPlayer).left) || 0;
+	christmasRunGame.playerBottom = Number.parseFloat(window.getComputedStyle(christmasRunPlayer).bottom) || 0;
+}
+
+function startChristmasRun() {
+	if (activeCalendarDay !== 6 || !surpriseDialog.open || christmasRun.hidden) {
+		return;
+	}
+	if (!christmasRunGame.spritesReady) {
+		christmasRunStatus.textContent = "Espera a que se carguen todos los sprites antes de jugar.";
+		return;
+	}
+
+	resetChristmasRun();
+	updateChristmasRunMetrics();
+	if (christmasRunGame.sceneWidth === 0 || christmasRunGame.sceneHeight === 0 || christmasRunGame.playerWidth === 0) {
+		christmasRunStatus.textContent = "No se pudo medir el área de juego. Cierra y vuelve a abrir el regalo del Día 6.";
+		return;
+	}
+
+	christmasRunGame.state = "running";
+	christmasRunGame.spawnTimer = 1.05;
+	christmasRunStartScreen.hidden = true;
+	christmasRunScene.classList.add("christmas-run__scene--running");
+	christmasRunScene.focus({ preventScroll: true });
+	christmasRunGame.animationId = window.requestAnimationFrame(updateChristmasRun);
+}
+
+function spawnChristmasRunObstacle() {
+	const obstacle = christmasRunObstacles.find((item) => !item.active);
+	if (!obstacle) {
+		christmasRunGame.spawnTimer = 0.25;
+		return;
+	}
+
+	obstacle.active = true;
+	obstacle.element.hidden = false;
+	obstacle.width = obstacle.element.offsetWidth;
+	obstacle.height = obstacle.element.offsetHeight;
+	obstacle.bottom = Number.parseFloat(window.getComputedStyle(obstacle.element).bottom) || 0;
+	obstacle.x = christmasRunGame.sceneWidth + 12;
+	obstacle.element.style.transform = `translate3d(${obstacle.x}px, 0, 0)`;
+	christmasRunGame.nextObstacle += 1;
+}
+
+function hasChristmasRunCollision(obstacle) {
+	const playerLeft = christmasRunGame.playerX + christmasRunGame.playerWidth * 0.2;
+	const playerRight = christmasRunGame.playerX + christmasRunGame.playerWidth * 0.8;
+	const sprite = CHRISTMAS_RUN_SPRITES.get(christmasRunGame.currentSprite);
+	const visibleBounds = CHRISTMAS_RUN_VISIBLE_BOUNDS.get(christmasRunGame.currentSprite);
+	const spriteScale = christmasRunGame.playerHeight / sprite.naturalHeight;
+	const playerBottom = christmasRunGame.sceneHeight
+		- christmasRunGame.playerBottom
+		- christmasRunGame.jumpHeight
+		- visibleBounds.bottom * spriteScale;
+	const playerTop = christmasRunGame.sceneHeight
+		- christmasRunGame.playerBottom
+		- christmasRunGame.jumpHeight
+		- christmasRunGame.playerHeight
+		+ visibleBounds.top * spriteScale;
+	const obstacleLeft = obstacle.x + obstacle.width * 0.12;
+	const obstacleRight = obstacle.x + obstacle.width * 0.88;
+	const obstacleTop = christmasRunGame.sceneHeight - obstacle.bottom - obstacle.height;
+	const obstacleBottom = christmasRunGame.sceneHeight - obstacle.bottom;
+
+	return playerRight > obstacleLeft
+		&& playerLeft < obstacleRight
+		&& playerBottom > obstacleTop + 7
+		&& playerTop < obstacleBottom - 7;
+}
+
+function beginChristmasRunCrash() {
+	christmasRunGame.state = "crashing";
+	christmasRunGame.crashElapsed = 0;
+	christmasRunGame.jumpHeight = 0;
+	christmasRunGame.jumpElapsed = -1;
+	christmasRunPlayer.style.transform = "translate3d(0, 0, 0)";
+	setChristmasRunSprite(CHRISTMAS_RUN_FRAMES.crash[0]);
+	saveChristmasRunRecord();
+}
+
+function finishChristmasRunCrash() {
+	christmasRunGame.state = "gameover";
+	christmasRunScene.classList.remove("christmas-run__scene--running");
+	christmasRunFinalScore.value = String(christmasRunGame.score);
+	christmasRunFinalScore.textContent = String(christmasRunGame.score);
+	christmasRunGameOver.hidden = false;
+	christmasRunRetryButton.focus({ preventScroll: true });
+}
+
+function updateChristmasRun(timestamp) {
+	if (activeCalendarDay !== 6 || !surpriseDialog.open || christmasRun.hidden) {
+		stopChristmasRunLoop();
+		return;
+	}
+
+	const game = christmasRunGame;
+	const delta = game.lastFrame === null ? 0 : Math.min((timestamp - game.lastFrame) / 1000, 0.05);
+	game.lastFrame = timestamp;
+
+	if (game.state === "running") {
+		game.distance += game.speed * delta;
+		game.score = Math.floor(game.distance / 130);
+		game.speed = Math.min(520, 310 + game.score * 1.35);
+		christmasRunScore.value = String(game.score);
+		christmasRunScore.textContent = String(game.score);
+
+		if (game.score > game.record) {
+			game.record = game.score;
+			updateChristmasRunRecordDisplay();
+			if (game.record - game.persistedRecord >= 5) {
+				saveChristmasRunRecord();
+			}
+		}
+
+		if (game.score >= 100 && !game.milestoneShown) {
+			game.milestoneShown = true;
+			christmasRunMilestone.hidden = false;
+			game.milestoneTimeoutId = window.setTimeout(() => {
+				christmasRunMilestone.hidden = true;
+				game.milestoneTimeoutId = null;
+			}, 4000);
+		}
+
+		game.runElapsed += delta;
+		if (game.jumpElapsed >= 0) {
+			game.jumpElapsed += delta;
+			const jumpDuration = 0.7;
+			const ascentDuration = 0.31;
+			const descentDuration = jumpDuration - ascentDuration;
+			const progress = Math.min(game.jumpElapsed / jumpDuration, 1);
+			const peak = Math.min(109, game.sceneHeight * 0.43);
+			const initialVelocity = 2 * peak / ascentDuration;
+			if (game.jumpElapsed <= ascentDuration) {
+				const gravity = initialVelocity / ascentDuration;
+				game.jumpHeight = Math.max(0, initialVelocity * game.jumpElapsed - 0.5 * gravity * game.jumpElapsed ** 2);
+			} else {
+				const fallElapsed = game.jumpElapsed - ascentDuration;
+				const gravity = 2 * peak / descentDuration ** 2;
+				game.jumpHeight = Math.max(0, peak - 0.5 * gravity * fallElapsed ** 2);
+			}
+			const jumpFrame = Math.min(5, Math.floor(progress * 6));
+			setChristmasRunSprite(CHRISTMAS_RUN_FRAMES.jump[jumpFrame]);
+			christmasRunPlayer.style.transform = `translate3d(0, ${-game.jumpHeight}px, 0)`;
+			if (progress >= 1) {
+				game.jumpElapsed = -1;
+				game.jumpHeight = 0;
+				christmasRunPlayer.style.transform = "translate3d(0, 0, 0)";
+			}
+		} else {
+			const runFrame = Math.floor(game.runElapsed / 0.11) % CHRISTMAS_RUN_FRAMES.run.length;
+			setChristmasRunSprite(CHRISTMAS_RUN_FRAMES.run[runFrame]);
+		}
+
+		game.spawnTimer -= delta;
+		if (game.spawnTimer <= 0) {
+			spawnChristmasRunObstacle();
+			if (game.spawnTimer <= 0) {
+				game.spawnTimer = 1.05 + Math.random() * 0.55;
+			}
+		}
+
+		christmasRunScene.style.setProperty("--ground-shift", `${-(game.distance % 120)}px`);
+		for (const obstacle of christmasRunObstacles) {
+			if (!obstacle.active) {
+				continue;
+			}
+
+			obstacle.x -= game.speed * delta;
+			obstacle.element.style.transform = `translate3d(${obstacle.x}px, 0, 0)`;
+			if (hasChristmasRunCollision(obstacle)) {
+				beginChristmasRunCrash();
+				break;
+			}
+			if (obstacle.x + obstacle.width < -8) {
+				obstacle.active = false;
+				obstacle.element.hidden = true;
+				game.spawnTimer = 1.05 + Math.random() * 0.55;
+			}
+		}
+	}
+
+	if (game.state === "crashing") {
+		game.crashElapsed += delta;
+		const frame = Math.min(5, Math.floor(game.crashElapsed / 0.115));
+		setChristmasRunSprite(CHRISTMAS_RUN_FRAMES.crash[frame]);
+		if (game.crashElapsed >= CHRISTMAS_RUN_FRAMES.crash.length * 0.115) {
+			finishChristmasRunCrash();
+		}
+	}
+
+	if (game.state === "running" || game.state === "crashing") {
+		game.animationId = window.requestAnimationFrame(updateChristmasRun);
+	} else {
+		game.animationId = null;
+	}
+}
+
+function jumpChristmasRun() {
+	if (christmasRunGame.state !== "running" || christmasRunGame.jumpElapsed >= 0) {
+		return;
+	}
+	christmasRunGame.jumpElapsed = 0;
+	christmasRunGame.jumpHeight = 0;
+	setChristmasRunSprite(CHRISTMAS_RUN_FRAMES.jump[0]);
+}
+
 function resetSurpriseContent() {
 	stopCountdown();
+	stopChristmasRunLoop();
 	activeCalendarDay = null;
 	surpriseDialog.classList.remove("surprise-dialog--wide");
 	surpriseDialog.classList.remove("surprise-dialog--music");
 	surpriseDialog.classList.remove("surprise-dialog--love-cards");
 	surpriseDialog.classList.remove("surprise-dialog--blind-date");
+	surpriseDialog.classList.remove("surprise-dialog--christmas-run");
+	christmasRun.hidden = true;
+	resetChristmasRun();
 	openGiftButton.hidden = true;
 	loveLetter.hidden = true;
 	prizeGame.hidden = true;
@@ -231,7 +674,7 @@ function showUnlockedSurprise(day) {
 	resetSurpriseContent();
 	setSurpriseDate(day);
 	activeCalendarDay = getCalendarDayNumber(day);
-	openGiftButton.hidden = activeCalendarDay !== 1 && activeCalendarDay !== 2 && activeCalendarDay !== 3 && activeCalendarDay !== 4 && activeCalendarDay !== 5;
+	openGiftButton.hidden = activeCalendarDay !== 1 && activeCalendarDay !== 2 && activeCalendarDay !== 3 && activeCalendarDay !== 4 && activeCalendarDay !== 5 && activeCalendarDay !== 6;
 
 	if (activeCalendarDay === 1) {
 		surpriseTitle.textContent = "Para ti, mi amor ♡";
@@ -251,6 +694,9 @@ function showUnlockedSurprise(day) {
 		surpriseDialog.classList.add("surprise-dialog--blind-date");
 		surpriseTitle.textContent = "Una sorpresa para ti";
 		surpriseMessage.textContent = "Hay un pequeño misterio que debes descubrir antes de elegir.";
+	} else if (activeCalendarDay === 6) {
+		surpriseTitle.textContent = "Pompompurin's Christmas Run";
+		surpriseMessage.textContent = "¡Prepárate para una carrera navideña llena de sorpresas!";
 	}
 
 	surpriseDialog.showModal();
@@ -497,7 +943,7 @@ function showBlindDateGifts(progress) {
 }
 
 function openGiftContent() {
-	if (activeCalendarDay !== 1 && activeCalendarDay !== 2 && activeCalendarDay !== 3 && activeCalendarDay !== 4 && activeCalendarDay !== 5) {
+	if (activeCalendarDay !== 1 && activeCalendarDay !== 2 && activeCalendarDay !== 3 && activeCalendarDay !== 4 && activeCalendarDay !== 5 && activeCalendarDay !== 6) {
 		return;
 	}
 
@@ -555,6 +1001,14 @@ function openGiftContent() {
 		} else {
 			blindDateAnswer.focus();
 		}
+	}
+
+	if (activeCalendarDay === 6) {
+		surpriseDialog.classList.add("surprise-dialog--christmas-run");
+		surpriseTitle.hidden = true;
+		christmasRun.hidden = false;
+		loadChristmasRunRecord();
+		resetChristmasRun();
 	}
 }
 
@@ -704,6 +1158,35 @@ calendarGrid.addEventListener("click", (event) => {
 
 closeDialogButton.addEventListener("click", () => surpriseDialog.close());
 openGiftButton.addEventListener("click", openGiftContent);
+christmasRunStartButton.addEventListener("click", startChristmasRun);
+christmasRunRetryButton.addEventListener("click", startChristmasRun);
+christmasRunScene.addEventListener("pointerdown", (event) => {
+	if (!event.isPrimary || event.button !== 0 || christmasRunGame.state !== "running") {
+		return;
+	}
+	event.preventDefault();
+	jumpChristmasRun();
+});
+window.addEventListener("keydown", (event) => {
+	if (
+		event.code === "Space"
+		&& !event.repeat
+		&& !event.altKey
+		&& !event.ctrlKey
+		&& !event.metaKey
+		&& activeCalendarDay === 6
+		&& surpriseDialog.open
+		&& christmasRunGame.state === "running"
+	) {
+		event.preventDefault();
+		jumpChristmasRun();
+	}
+});
+window.addEventListener("resize", () => {
+	if (christmasRunGame.state === "running" && !christmasRun.hidden) {
+		updateChristmasRunMetrics();
+	}
+});
 loveCardsGrid.addEventListener("click", (event) => {
 	const button = event.target.closest("button[data-love-card]");
 	if (!button || activeCalendarDay !== 4) {
@@ -835,7 +1318,12 @@ claimPrizeButton.addEventListener("click", () => {
 	claimPrizeButton.disabled = true;
 	showPrizeTicket(claimedAt);
 });
-surpriseDialog.addEventListener("close", stopCountdown);
+surpriseDialog.addEventListener("close", () => {
+	stopCountdown();
+	stopChristmasRunLoop();
+	christmasRun.hidden = true;
+	resetChristmasRun();
+});
 surpriseDialog.addEventListener("click", (event) => {
 	if (event.target === surpriseDialog) {
 		surpriseDialog.close();
@@ -843,6 +1331,8 @@ surpriseDialog.addEventListener("click", (event) => {
 });
 window.addEventListener("hashchange", syncView);
 
+setChristmasRunSprite(CHRISTMAS_RUN_FRAMES.run[0]);
+preloadChristmasRunSprites();
 renderCalendar();
 syncView();
 scheduleMidnightRefresh();
